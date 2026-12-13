@@ -163,6 +163,13 @@ export class Player {
     return i;
   }
 
+  /** Stoppet som animeringen är på väg till (eller står vid). */
+  get targetStop() {
+    let i = 0;
+    for (let s = 0; s < this.stops.length; s++) if (this.target >= this.stops[s] - 1e-6) i = s;
+    return i;
+  }
+
   get atStop() {
     return this.stops.some((s) => Math.abs(s - this.t) < 1e-6);
   }

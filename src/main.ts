@@ -85,8 +85,8 @@ const renderStatic = () => {
 
 const renderStep = () => {
   const n = player.foldCount;
-  const s = player.stopIndex;
   const moving = player.isPlaying();
+  const s = moving ? player.targetStop : player.stopIndex;
   let label = '';
   let hint = '';
   if (s === 0) {
