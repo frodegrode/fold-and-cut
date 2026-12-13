@@ -1,3 +1,4 @@
+import { store } from './store';
 import './style.css';
 import { Stage } from './scene/stage';
 import { Player } from './scene/player';
@@ -9,10 +10,22 @@ import { openDiy } from './diy';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
+const hasWebGL = (() => {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+})();
+if (!hasWebGL) {
+  document.body.innerHTML = `<div class="nogl"><h1>Vik och klipp</h1><p>${getLang() === 'sv' ? 'Den här sidan behöver WebGL för 3D-grafiken. Prova en annan webbläsare eller slå på hårdvaruacceleration.' : 'This page needs WebGL for its 3D graphics. Try another browser or turn on hardware acceleration.'}</p></div>`;
+  throw new Error('WebGL saknas');
+}
 const stage = new Stage($('#scene'));
 const sound = new Sound();
 let theme: Theme = THEMES.find((th) => th.id === defaultThemeId())!;
-let paperIdx = Math.max(0, theme.papers.findIndex((p) => p.id === localStorage.getItem(`fc.paper.${theme.id}`)));
+let paperIdx = Math.max(0, theme.papers.findIndex((p) => p.id === store.get(`fc.paper.${theme.id}`)));
 stage.applyTheme(theme);
 const player = new Player(stage, theme.papers[paperIdx], theme.scissors, sound);
 
@@ -136,8 +149,8 @@ $('#play').addEventListener('click', () => {
 });
 $('#theme').addEventListener('change', (e) => {
   theme = THEMES.find((th) => th.id === (e.target as HTMLSelectElement).value)!;
-  localStorage.setItem('fc.theme', theme.id);
-  paperIdx = Math.max(0, theme.papers.findIndex((p) => p.id === localStorage.getItem(`fc.paper.${theme.id}`)));
+  store.set('fc.theme', theme.id);
+  paperIdx = Math.max(0, theme.papers.findIndex((p) => p.id === store.get(`fc.paper.${theme.id}`)));
   stage.applyTheme(theme);
   player.setPaper(theme.papers[paperIdx]);
   player.setScissorsColor(theme.scissors);
@@ -148,7 +161,7 @@ $('#papers').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('.swatch') as HTMLElement | null;
   if (!b) return;
   paperIdx = +b.dataset.i!;
-  localStorage.setItem(`fc.paper.${theme.id}`, theme.papers[paperIdx].id);
+  store.set(`fc.paper.${theme.id}`, theme.papers[paperIdx].id);
   player.setPaper(theme.papers[paperIdx]);
   renderSettings();
 });

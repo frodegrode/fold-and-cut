@@ -1,13 +1,14 @@
+import { store } from './store';
 // Syntetiserade ljud: pappersprassel, veckpress och saxklipp. Inga ljudfiler behövs.
 
 export class Sound {
   private ctx?: AudioContext;
   private noise?: AudioBuffer;
-  enabled = localStorage.getItem('fc.sound') === 'on';
+  enabled = store.get('fc.sound') === 'on';
 
   setEnabled(on: boolean) {
     this.enabled = on;
-    localStorage.setItem('fc.sound', on ? 'on' : 'off');
+    store.set('fc.sound', on ? 'on' : 'off');
     if (on) this.ensure();
   }
 

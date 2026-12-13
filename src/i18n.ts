@@ -1,3 +1,4 @@
+import { store } from './store';
 export type Lang = 'sv' | 'en';
 
 const S = {
@@ -88,7 +89,7 @@ const S = {
 type Key = Exclude<keyof typeof S, 'themes'>;
 
 let lang: Lang = (() => {
-  const saved = localStorage.getItem('fc.lang');
+  const saved = store.get('fc.lang');
   if (saved === 'sv' || saved === 'en') return saved;
   return navigator.language?.toLowerCase().startsWith('sv') || navigator.language?.toLowerCase().startsWith('nb') ? 'sv' : 'en';
 })();
@@ -96,7 +97,7 @@ let lang: Lang = (() => {
 export const getLang = () => lang;
 export const setLang = (l: Lang) => {
   lang = l;
-  localStorage.setItem('fc.lang', l);
+  store.set('fc.lang', l);
   document.documentElement.lang = l;
 };
 

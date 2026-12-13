@@ -475,3 +475,11 @@ select {
     width: 210mm;
   }
 }
+.nogl {
+  max-width: 520px;
+  margin: 20vh auto;
+  padding: 0 20px;
+  color: #f6ead6;
+  font-size: 18px;
+  line-height: 1.5;
+}

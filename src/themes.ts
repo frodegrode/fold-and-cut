@@ -1,3 +1,4 @@
+import { store } from './store';
 // Ett tema byter miljön men aldrig geometrin.
 
 export interface PaperChoice {
@@ -102,7 +103,7 @@ export const THEMES: Theme[] = [
 ];
 
 export const defaultThemeId = (): Theme['id'] => {
-  const saved = localStorage.getItem('fc.theme');
+  const saved = store.get('fc.theme');
   if (saved && THEMES.some((t) => t.id === saved)) return saved as Theme['id'];
   return new Date().getMonth() === 11 ? 'jul' : 'klassisk';
 };

@@ -77,7 +77,13 @@ export const openDiy = (stage: Stage, player: Player, m: ShapeModel) => {
     host.hidden = true;
     document.body.classList.remove('diy-open');
   });
-  host.querySelector('[data-a=print]')!.addEventListener('click', () => window.print());
+  host.querySelector('[data-a=print]')!.addEventListener('click', () => {
+    try {
+      window.print();
+    } catch {
+      /* utskrift kan vara blockerad i inbäddade vyer */
+    }
+  });
   // Låt "förbereder" synas en bildruta innan renderingen
   requestAnimationFrame(() =>
     setTimeout(() => {
