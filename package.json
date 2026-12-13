@@ -1,0 +1,26 @@
+{
+  "name": "fold-and-cut",
+  "version": "0.1.0",
+  "description": "Vik och klipp: 3D-visualisering av fold-and-cut",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "build:shapes": "tsx scripts/build-shapes.ts"
+  },
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.63.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

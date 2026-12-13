@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Vik och klipp</title>
+    <meta name="description" content="Vik ett papper, klipp en enda rak linje och veckla ut: julstjärnor, granar och hjärtan i 3D." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 5 61 38 95 38 67 58 78 92 50 71 22 92 33 58 5 38 39 38Z' fill='%23c0392b'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="scene"></div>
+    <header class="top">
+      <div class="brand">
+        <h1 id="title">Vik och klipp</h1>
+        <p id="tagline"></p>
+      </div>
+      <div class="tools">
+        <button id="diy-btn" class="btn ghost"></button>
+        <button id="about-btn" class="btn ghost"></button>
+        <button id="settings-btn" class="btn ghost icon" aria-label="Inställningar">⚙︎</button>
+      </div>
+    </header>
+    <aside class="settings">
+      <label><span id="theme-l"></span><select id="theme"></select></label>
+      <div><span id="paper-l"></span><div id="papers" class="swatches"></div></div>
+      <div class="row"><button id="sound" class="btn ghost"></button><button id="lang" class="btn ghost"></button></div>
+    </aside>
+    <div id="about" class="about" hidden><p id="about-text"></p></div>
+    <nav class="shapes-panel">
+      <h2 id="shapes-h"></h2>
+      <div id="shapes" class="shapes"></div>
+    </nav>
+    <footer class="controls">
+      <p id="hint" class="hint"></p>
+      <div class="bar">
+        <button id="prev" class="btn ghost"></button>
+        <div class="stepinfo"><span id="step"></span><div id="dots" class="dots"></div></div>
+        <button id="next" class="btn primary"></button>
+        <button id="play" class="btn ghost"></button>
+      </div>
+    </footer>
+    <div id="diy" class="diy" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
