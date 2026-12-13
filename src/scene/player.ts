@@ -42,6 +42,8 @@ export class Player {
   private arrow: THREE.Group;
   private cutLine: THREE.Mesh;
   private cutPreview: THREE.Mesh;
+  private lineShadow: THREE.Mesh;
+  private lift = 0;
   private dash = dashTexture();
   private scrapDir = new Map<Piece, THREE.Vector3>();
   onStop?: (stop: number) => void;
@@ -78,9 +80,13 @@ export class Player {
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, map: dashed ? this.dash : null, polygonOffset: true, polygonOffsetFactor: -4 });
     this.foldLine = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat('#ffffff', 0.95, true));
     this.cutLine = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat('#ff2d2d', 0.95, false));
-    this.cutPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat('#ff3b30', 0.9, true));
+    this.cutPreview = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat('#ff3b30', 0.95, true));
+    // Mörk skugglinje under strecken så att de syns även på vitt papper
+    this.lineShadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat('#140c07', 0.55, false));
+    this.lineShadow.renderOrder = 1;
+    this.foldLine.renderOrder = this.cutPreview.renderOrder = this.cutLine.renderOrder = 2;
     this.arrow = new THREE.Group();
-    this.root.add(this.foldLine, this.cutLine, this.cutPreview, this.arrow);
+    this.root.add(this.lineShadow, this.foldLine, this.cutLine, this.cutPreview, this.arrow);
   }
 
   setPaper(p: PaperChoice) {
@@ -253,8 +259,8 @@ export class Player {
     if (b < a) return;
     for (const s of this.segs) {
       if (a <= s.t0 && b > s.t0) {
-        if (s.kind === 'fold') this.sound.rustle(0.9);
-        if (s.kind === 'unfold') this.sound.rustle(0.5);
+        if (s.kind === 'fold') this.sound.rustle(0.9, s.dur);
+        if (s.kind === 'unfold') this.sound.rustle(0.5, s.dur);
       }
       if (s.kind === 'fold' && a < s.t0 + s.dur * 0.93 && b >= s.t0 + s.dur * 0.93) this.sound.crease();
     }
@@ -377,20 +383,26 @@ export class Player {
       pts.push(new THREE.Vector3(foot[0] + line.n[0] * x, h + 0.02 + y, -(foot[1] + line.n[1] * x)));
     }
     const curve = new THREE.CatmullRomCurve3(pts);
-    const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.4, transparent: true, opacity: 0.9 });
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const edge = new THREE.MeshBasicMaterial({ color: '#140c07', side: THREE.BackSide, transparent: true, opacity: 0.7 });
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.011, 8), mat);
+    const tubeEdge = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.017, 8), edge);
     const tip = pts[pts.length - 1];
     const tan = curve.getTangent(1);
     const cone = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 16), mat);
     cone.position.copy(tip).addScaledVector(tan, 0.02);
     cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
-    this.arrow.add(tube, cone);
+    const coneEdge = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.11, 16), edge);
+    coneEdge.position.copy(cone.position);
+    coneEdge.quaternion.copy(cone.quaternion);
+    this.arrow.add(tubeEdge, coneEdge, tube, cone);
   }
 
   private overlays(ph: Phase, atStop: boolean) {
     const m = this.model;
     const n = m.folds.length;
     this.foldLine.visible = false;
+    this.lineShadow.visible = false;
     this.arrow.visible = false;
     this.cutLine.visible = false;
     this.cutPreview.visible = false;
@@ -399,15 +411,17 @@ export class Player {
     if (atStop && stop < n) {
       const seg = this.lineOverStack(stop, m.folds[stop].line, m.faces);
       if (seg) {
-        this.placeStrip(this.foldLine, seg[0], seg[1], this.stackTop(stop) + 0.002, 0.012);
-        this.foldLine.visible = true;
+        this.placeStrip(this.foldLine, seg[0], seg[1], this.stackTop(stop) + 0.002, 0.014);
+        this.placeStrip(this.lineShadow, seg[0], seg[1], this.stackTop(stop) + 0.0015, 0.03);
+        this.foldLine.visible = this.lineShadow.visible = true;
         this.buildArrow(stop);
         this.arrow.visible = true;
       }
     }
     if (atStop && stop === n) {
-      this.placeStrip(this.cutPreview, m.cut.a, m.cut.b, this.stackTop(n) + 0.003, 0.012);
-      this.cutPreview.visible = true;
+      this.placeStrip(this.cutPreview, m.cut.a, m.cut.b, this.stackTop(n) + 0.003, 0.014);
+      this.placeStrip(this.lineShadow, m.cut.a, m.cut.b, this.stackTop(n) + 0.0025, 0.03);
+      this.cutPreview.visible = this.lineShadow.visible = true;
     }
     if (ph.kind === 'cut') {
       const p = Math.max(0, Math.min(1, (ph.p - 0.12) / 0.8));
@@ -416,7 +430,7 @@ export class Player {
         b = m.cut.b;
       const cur: V2 = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
       if (e > 0.001) {
-        this.placeStrip(this.cutLine, a, cur, this.stackTop(n) + 0.003, 0.008);
+        this.placeStrip(this.cutLine, a, cur, this.stackTop(n) + 0.003 + this.lift, 0.008);
         this.cutLine.visible = true;
       }
       // Saxen
@@ -425,12 +439,12 @@ export class Player {
       const enter = Math.min(1, ph.p / 0.12);
       const leave = Math.max(0, (ph.p - 0.92) / 0.08);
       const dir = new THREE.Vector3(b[0] - a[0], 0, -(b[1] - a[1])).normalize();
-      const h = this.stackTop(n) / 2;
+      const h = this.stackTop(n) / 2 + this.lift;
       s.position.set(cur[0], h + (1 - enter) * 0.35 + leave * 0.35, -cur[1]);
       // Spetsen ligger i klippriktningen; skärpunkten en bit in på bladen
       s.position.addScaledVector(dir, -0.3);
       s.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
-      s.rotateX(-0.08);
+      s.rotateX(-0.5);
       const snips = 7;
       const phase = (e * snips) % 1;
       this.scissors.setOpen(e >= 1 ? 0.1 : 0.5 + 0.5 * Math.cos(phase * Math.PI * 2));
@@ -450,8 +464,15 @@ export class Player {
     const dropping = ph.kind === 'drop';
     const afterDrop = ph.kind === 'unfold' || this.t >= this.stops[n + 1] - 1e-6;
     // Den utklippta figuren lyfts lite medan spillet faller undan
-    let insideLift = 0;
-    if (dropping) insideLift = Math.sin(Math.min(1, ph.p * 1.3) * Math.PI) * 0.05;
+    // Bunten lyfts från bordet medan den klipps, som när man håller den i handen
+    const sm = (x: number) => {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    };
+    const LIFT = 0.2;
+    this.lift = ph.kind === 'cut' ? LIFT * sm(ph.p / 0.14) : dropping ? LIFT * (1 - sm(ph.p / 0.9)) : 0;
+    let insideLift = this.lift;
+    if (dropping) insideLift += Math.sin(Math.min(1, ph.p * 1.3) * Math.PI) * 0.03;
     this.inside.update(this.model.folds, ph.kind === 'drop' ? { kind: 'cut', p: 1 } : ph, (_, o) => o.set(0, insideLift, 0));
     const showScrap = !afterDrop || (dropping && ph.p < 1);
     this.scrap.front.visible = this.scrap.back.visible = showScrap && !afterDrop;
@@ -459,9 +480,10 @@ export class Player {
       const p = dropping ? foldEase(ph.p) : 0;
       this.scrap.update(this.model.folds, dropping ? { kind: 'cut', p: 1 } : ph, (pc, o) => {
         const v = this.scrapDir.get(pc);
+        o.set(0, this.lift, 0);
         if (!v || !dropping) return;
         o.copy(v).multiplyScalar(p * 0.9);
-        o.y = Math.sin(p * Math.PI) * 0.06 - p * 0.0;
+        o.y = Math.max(0, LIFT * (1 - p * 1.6)) + Math.sin(p * Math.PI) * 0.04;
       });
       const transparent = dropping;
       for (const mm of [this.scrapFront, this.scrapBack]) {
@@ -485,8 +507,8 @@ export class Player {
     const size = box.getSize(new THREE.Vector3());
     const r = Math.max(0.45, Math.hypot(size.x, size.z) / 2);
     const final = this.t >= this.total - 1e-6 || (ph.kind === 'unfold' && ph.k === 0 && ph.p > 0.6);
-    if (final) c.z += r * 0.12;
-    this.stage.frame(c, final ? r * 1.2 : r * 1.2, final);
+    if (final) c.z += r * 0.04;
+    this.stage.frame(c, final ? r * 1.3 : r * 1.2, final);
     void force;
   }
 

@@ -53,7 +53,7 @@ export class Scissors {
 
   /** Öppning 0 = stängd, 1 = helt öppen. */
   setOpen(t: number) {
-    const a = 0.03 + t * 0.32;
+    const a = 0.03 + t * 0.26;
     this.upper.rotation.z = a / 2;
     this.lower.rotation.z = -a / 2;
   }

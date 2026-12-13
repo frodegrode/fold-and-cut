@@ -42,7 +42,7 @@ const add = (id: string, rings: Poly[], folds: FoldSpec[], cut: Cut | null) => {
   add('star6', [shape], folds, findCut(res.faces, lineThrough(polar(r, 0), polar(R, 30)), [shape]));
 }
 // Julgran, hjärta, klocka, julklapp, snöflinga
-for (const id of ['tree', 'bell', 'gift', 'snowflake']) {
+for (const id of ['tree', 'bell', 'gift', 'snowflake', 'snowflake2', 'ornament', 'star8', 'crystal', 'bethlehem']) {
   const d = load(id);
   add(id, [d.shape], d.folds, d.cut);
 }
