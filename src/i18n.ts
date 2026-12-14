@@ -39,6 +39,23 @@ const S = {
     en: '{name} – from {n} folds and one straight cut.',
   },
   unfold: { sv: 'Veckla ut', en: 'Unfold' },
+  foldUp: { sv: 'Vik ihop', en: 'Fold up' },
+  complexShapes: { sv: 'Svårare (schematiskt)', en: 'Harder (schematic)' },
+  schematicBadge: { sv: 'Schematisk hopvikning', en: 'Schematic folding' },
+  schematicNote: {
+    sv: 'De här formerna behöver det allmänna veckmönstret. Vecken är riktiga, men hopvikningen visas förenklad.',
+    en: 'These shapes need the general crease pattern. The creases are real, but the folding is shown simplified.',
+  },
+  stepPattern: { sv: 'Veckmönstret', en: 'The crease pattern' },
+  stepCollapsed: { sv: 'Hopvikt', en: 'Folded up' },
+  hintPattern: {
+    sv: 'Linjerna är veckmönstret enligt fold-and-cut-satsen. Hopvikningen visas schematiskt: varje del glider till sin plats, inte som riktigt papper.',
+    en: 'The lines are the crease pattern from the fold-and-cut theorem. The folding is shown schematically: each part glides into place, unlike real paper.',
+  },
+  hintDoneSchematic: {
+    sv: '{name} – ur ett enda rakt klipp. Att vika det här för hand kräver mycket tålamod.',
+    en: '{name} – from one straight cut. Folding this by hand takes a lot of patience.',
+  },
   cut: { sv: 'Klipp', en: 'Cut' },
   theme: { sv: 'Tema', en: 'Theme' },
   paper: { sv: 'Papper', en: 'Paper' },
@@ -76,8 +93,8 @@ const S = {
   preparing: { sv: 'Förbereder bladet …', en: 'Preparing the sheet …' },
   about: { sv: 'Om', en: 'About' },
   aboutText: {
-    sv: 'Fold-and-cut-satsen (Demaine, Demaine och Lubiw 1998) säger att varje figur med raka kanter kan klippas ut med ett enda rakt klipp, om pappret först viks rätt. Julformerna här viks med enkla vikningar, där hela bunten viks längs en linje, så att du kan göra dem själv.',
-    en: 'The fold-and-cut theorem (Demaine, Demaine and Lubiw 1998) says every straight-edged shape can be cut out with one straight cut, if the paper is folded right first. The Christmas shapes here use simple folds, where the whole stack folds along one line, so you can make them yourself.',
+    sv: 'Fold-and-cut-satsen (Demaine, Demaine och Lubiw 1998) säger att varje figur med raka kanter kan klippas ut med ett enda rakt klipp, om pappret först viks rätt. Julformerna här viks med enkla vikningar, där hela bunten viks längs en linje, så att du kan göra dem själv. De svårare formerna använder det allmänna veckmönstret (rakt skelett och vinkelräta veck); där visas hopvikningen schematiskt.',
+    en: 'The fold-and-cut theorem (Demaine, Demaine and Lubiw 1998) says every straight-edged shape can be cut out with one straight cut, if the paper is folded right first. The Christmas shapes here use simple folds, where the whole stack folds along one line, so you can make them yourself. The harder shapes use the general crease pattern (straight skeleton and perpendicular folds); their folding is shown schematically.',
   },
   folds: { sv: 'veck', en: 'folds' },
   themes: {

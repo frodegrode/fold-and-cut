@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { type V2, apply, sideOf, area } from '../geom/math';
+import { type V2, apply, sideOf, area, glideAxis } from '../geom/math';
 import { type Piece, type FoldSpec, movesAt } from '../geom/fold';
 
 /** Papperstjocklek i scenens enheter (arket är 2 enheter brett). */
@@ -123,10 +123,13 @@ export class PaperGroup {
       const pc = pm.piece;
       o.set(0, 0, 0);
       if (offset) offset(pc, o);
-      let mode: 'flat' | 'bend' = 'flat';
+      let mode: 'flat' | 'bend' | 'collapse' = 'flat';
       let k = 0;
       let p = 0;
-      switch (phase.kind) {
+      if (pc.collapse && (phase.kind === 'fold' || phase.kind === 'unfold')) {
+        mode = 'collapse';
+        p = phase.kind === 'fold' ? phase.p : 1 - phase.p;
+      } else switch (phase.kind) {
         case 'fold':
           k = phase.k;
           if (movesAt(pc, k)) {
@@ -154,7 +157,8 @@ export class PaperGroup {
         if (mode === 'flat') {
           const q = apply(pc.hist[k].M, x);
           tmp.set(q[0], q[1], pc.hist[k].level * THICK);
-        } else bendPoint(x, pc, folds[k].line, k, p, tmp);
+        } else if (mode === 'collapse') collapsePoint(x, pc, p, tmp);
+        else bendPoint(x, pc, folds[k].line, k, p, tmp);
         const j = (pm.start + i) * 3;
         // Papperets plan (x, y, höjd) till världen (x, höjd, -y)
         pos[j] = tmp.x + o.x;
@@ -171,6 +175,42 @@ export class PaperGroup {
     this.geometry.dispose();
   }
 }
+
+/**
+ * Schematisk hopvikning: ytgruppen rör sig stelt från arket till sin plats i bunten.
+ * En spegling blir en halv rotation i rummet runt spegelaxeln, en vridning sker i planet.
+ * Grupperna startar en i taget runt figuren.
+ */
+export const collapsePoint = (x: V2, pc: Piece, p: number, out: THREE.Vector3) => {
+  const cz = pc.collapse!;
+  const spread = 0.55;
+  const d = cz.groups > 1 ? (cz.group / (cz.groups - 1)) * spread : 0;
+  const e = foldEase((p - d) / (1 - spread));
+  const M = pc.hist[1].M;
+  const zf = pc.hist[1].level * THICK;
+  const arc = Math.sin(Math.PI * e);
+  if (M[0] * M[4] - M[1] * M[3] < 0) {
+    const { u, n, c, tPar } = glideAxis(M);
+    const along = u[0] * x[0] + u[1] * x[1] + tPar * e;
+    const s = n[0] * x[0] + n[1] * x[1] - c;
+    const r = c + s * Math.cos(Math.PI * e);
+    out.set(u[0] * along + n[0] * r, u[1] * along + n[1] * r, zf * e + cz.sign * s * arc + cz.lift * arc);
+  } else {
+    const th = Math.atan2(M[3], M[0]);
+    let q: V2;
+    if (Math.abs(th) < 1e-6) q = [x[0] + M[2] * e, x[1] + M[5] * e];
+    else {
+      // Vridningens centrum: (I - R)c = t
+      const a = 1 - Math.cos(th), b = Math.sin(th);
+      const D = a * a + b * b;
+      const cx = (a * M[2] - b * M[5]) / D, cy = (b * M[2] + a * M[5]) / D;
+      const ct = Math.cos(th * e), st = Math.sin(th * e);
+      const dx = x[0] - cx, dy = x[1] - cy;
+      q = [cx + ct * dx - st * dy, cy + st * dx + ct * dy];
+    }
+    out.set(q[0], q[1], zf * e + cz.lift * arc);
+  }
+};
 
 /**
  * Böjd vikning. Pappret rullar runt vecklinjen med en radie som är störst mitt i rörelsen

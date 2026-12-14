@@ -207,6 +207,33 @@ select {
   max-height: calc(100vh - 240px);
   overflow-y: auto;
 }
+.shapes-sub {
+  grid-column: 1 / -1;
+  margin: 10px 4px 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.badge {
+  display: block;
+  margin: 0 auto 3px;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  border: 1px solid var(--accent);
+}
+.badge[hidden] {
+  display: none;
+}
+body.schematic #diy-btn {
+  display: none;
+}
 .shape {
   display: flex;
   flex-direction: column;
@@ -418,6 +445,31 @@ select {
     grid-auto-flow: column;
     grid-auto-columns: 64px;
     overflow-x: auto;
+  }
+  .shapes-sub {
+    flex: 0 0 1px;
+    margin: 6px 4px;
+    font-size: 0;
+    background: var(--muted);
+    opacity: 0.5;
+  }
+  .shapes {
+    display: flex;
+  }
+  .shape {
+    flex: 0 0 64px;
+  }
+  .bar {
+    position: relative;
+  }
+  .badge {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    white-space: nowrap;
+    background: var(--panel);
   }
   .shape svg {
     width: 30px;

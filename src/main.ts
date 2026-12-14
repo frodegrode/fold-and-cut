@@ -2,7 +2,7 @@ import { store } from './store';
 import './style.css';
 import { Stage } from './scene/stage';
 import { Player } from './scene/player';
-import { SHAPES, buildModel, type ShapeDef, type ShapeModel } from './shapes';
+import { SHAPES, COMPLEX_SHAPES, ALL_SHAPES, buildModel, type ShapeDef, type ShapeModel } from './shapes';
 import { THEMES, defaultThemeId, type Theme } from './themes';
 import { Sound } from './audio';
 import { getLang, setLang, t, themeName, type Lang } from './i18n';
@@ -30,7 +30,7 @@ stage.applyTheme(theme);
 const player = new Player(stage, theme.papers[paperIdx], theme.scissors, sound);
 
 const params = new URLSearchParams(location.search);
-let shape: ShapeDef = SHAPES.find((s) => s.id === params.get('form')) ?? SHAPES[0];
+let shape: ShapeDef = ALL_SHAPES.find((s) => s.id === params.get('form')) ?? SHAPES[0];
 let model: ShapeModel = buildModel(shape);
 player.load(model);
 
@@ -52,9 +52,10 @@ const applyThemeVars = () => {
 
 const renderShapes = () => {
   const lang = getLang();
-  $('#shapes').innerHTML = SHAPES.map(
-    (s) => `<button class="shape${s.id === shape.id ? ' on' : ''}" data-id="${s.id}" title="${s.name[lang]}">${shapeIcon(s)}<span>${s.name[lang]}</span></button>`,
-  ).join('');
+  const btn = (s: ShapeDef) =>
+    `<button class="shape${s.id === shape.id ? ' on' : ''}" data-id="${s.id}" title="${s.name[lang]}">${shapeIcon(s)}<span>${s.name[lang]}</span></button>`;
+  $('#shapes').innerHTML =
+    SHAPES.map(btn).join('') + `<h3 class="shapes-sub" title="${t('schematicNote')}">${t('complexShapes')}</h3>` + COMPLEX_SHAPES.map(btn).join('');
 };
 
 const renderSettings = () => {
@@ -89,7 +90,25 @@ const renderStep = () => {
   const s = moving ? player.targetStop : player.stopIndex;
   let label = '';
   let hint = '';
-  if (s === 0) {
+  const sch = !!shape.schematic;
+  document.body.classList.toggle('schematic', sch);
+  $('#badge').textContent = t('schematicBadge');
+  $('#badge').hidden = !sch;
+  if (sch) {
+    if (s === 0) {
+      label = t('stepPattern');
+      hint = t('hintPattern');
+    } else if (s === 1) {
+      label = t('stepCollapsed');
+      hint = t('hintBeforeCut');
+    } else if (s === 2) {
+      label = t('stepCut');
+      hint = t('hintCut');
+    } else {
+      label = t('stepDone');
+      hint = t('hintDoneSchematic', { name: shape.name[getLang()] });
+    }
+  } else if (s === 0) {
     label = t('stepStart');
     hint = t('hintStart');
   } else if (s <= n) {
@@ -105,7 +124,7 @@ const renderStep = () => {
   $('#step').textContent = label;
   $('#hint').textContent = hint;
   const next = $('#next');
-  next.textContent = s === n ? t('cut') : s === n + 1 ? t('unfold') : t('next');
+  next.textContent = sch && s === 0 ? t('foldUp') : s === n ? t('cut') : s === n + 1 ? t('unfold') : t('next');
   next.toggleAttribute('disabled', s >= n + 2 && !moving);
   $('#prev').toggleAttribute('disabled', s === 0 && !moving);
   $('#play').textContent = moving ? t('pause') : s >= n + 2 ? t('restart') : t('playAll');
@@ -114,7 +133,7 @@ const renderStep = () => {
 };
 
 const selectShape = (id: string) => {
-  const s = SHAPES.find((x) => x.id === id);
+  const s = ALL_SHAPES.find((x) => x.id === id);
   if (!s) return;
   shape = s;
   model = buildModel(shape);

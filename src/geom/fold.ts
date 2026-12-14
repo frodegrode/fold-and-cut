@@ -44,6 +44,8 @@ export interface Face {
   poly: Poly;
   /** Tillstånd efter 0, 1, ..., n vikningar. */
   hist: StepState[];
+  /** Finns för former med schematisk hopvikning. */
+  collapse?: Collapse;
 }
 
 export interface FoldSpec {
@@ -61,6 +63,16 @@ export interface Crease {
 
 export interface Piece extends Face {
   inside: boolean;
+}
+
+/** Schematisk hopvikning: hela ytgruppen flyttas stelt till hist[1]. */
+export interface Collapse {
+  /** Ytgrupp (en per kant av figuren); styr fördröjningen. */
+  group: number;
+  groups: number;
+  /** Vilket håll ytan vänds åt (+1/-1) och hur högt den lyfts för att gå fri från bordet. */
+  sign: number;
+  lift: number;
 }
 
 export const square = (s = 1): Poly => [

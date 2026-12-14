@@ -1,6 +1,7 @@
 import data from './shapes/data.json';
-import type { Line, Poly } from './geom/math';
-import { lineThrough } from './geom/math';
+import schematic from './shapes/schematic.json';
+import type { Line, Mat, Poly, V2 } from './geom/math';
+import { I, invert, apply, lineThrough, glideAxis } from './geom/math';
 import { type Crease, type Cut, type Face, type FoldSpec, type Piece, cutAll, simulate } from './geom/fold';
 import type { Lang } from './i18n';
 
@@ -10,6 +11,15 @@ export interface ShapeDef {
   rings: Poly[];
   folds: FoldSpec[];
   cut: Cut;
+  /** Komplexa former: allmänt veckmönster, hopvikningen visas schematiskt. */
+  schematic?: SchematicData;
+}
+
+export interface SchematicData {
+  pieces: { poly: Poly; e: number; inside: boolean }[];
+  mats: Mat[];
+  levels: number[];
+  creases: { a: V2; b: V2; valley: boolean }[];
 }
 
 const NAMES: Record<string, Record<Lang, string>> = {
@@ -25,13 +35,74 @@ const NAMES: Record<string, Record<Lang, string>> = {
   bethlehem: { sv: 'Betlehems\u00adstjärna', en: 'Star of Bethlehem' },
   crystal: { sv: 'Iskristall', en: 'Ice crystal' },
   snowflake2: { sv: 'Snöstjärna', en: 'Snow star' },
+  godjul: { sv: 'God Jul', en: 'God Jul (Merry Christmas)' },
+  gingerbread: { sv: 'Pepparkaks\u00adgubbe', en: 'Gingerbread man' },
+  house: { sv: 'Pepparkaks\u00adhus', en: 'Gingerbread house' },
+  tiers: { sv: 'Gran i våningar', en: 'Tiered tree' },
+  candles: { sv: 'Advents\u00adljusstake', en: 'Advent candlestick' },
 };
 
 const ORDER = ['star5', 'tree', 'heart', 'star6', 'snowflake', 'ornament', 'gift', 'bell', 'star8', 'bethlehem', 'crystal', 'snowflake2'];
+const COMPLEX_ORDER = ['godjul', 'gingerbread', 'house', 'tiers', 'candles'];
+
+type RawSchematic = SchematicData & { id: string; rings: Poly[]; cut: Cut };
 
 export const SHAPES: ShapeDef[] = (data as unknown as Omit<ShapeDef, 'name'>[])
   .map((d) => ({ ...d, name: NAMES[d.id] ?? { sv: d.id, en: d.id } }))
   .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
+export const COMPLEX_SHAPES: ShapeDef[] = (schematic as unknown as RawSchematic[])
+  .map((d) => ({
+    id: d.id,
+    name: NAMES[d.id] ?? { sv: d.id, en: d.id },
+    rings: d.rings,
+    folds: [{ line: { n: [0, 1] as V2, c: 0 } }],
+    cut: d.cut,
+    schematic: { pieces: d.pieces, mats: d.mats, levels: d.levels, creases: d.creases },
+  }))
+  .sort((a, b) => COMPLEX_ORDER.indexOf(a.id) - COMPLEX_ORDER.indexOf(b.id));
+
+export const ALL_SHAPES = [...SHAPES, ...COMPLEX_SHAPES];
+
+/** Avstånd mellan lagren i den schematiska bunten, i papperstjocklekar. */
+const LEVEL_STEP = 0.35;
+
+const buildSchematic = (def: ShapeDef, sc: SchematicData): ShapeModel => {
+  const groups = sc.mats.length;
+  // Per grupp: åt vilket håll ytan vänds upp, och hur mycket den måste lyftas för att inte gå genom bordet.
+  const sign: number[] = [];
+  const lift: number[] = new Array(groups).fill(0.12);
+  sc.mats.forEach((M, e) => {
+    const m = apply(invert(M), [0, 0]);
+    const { n, c } = glideAxis(M);
+    const s = n[0] * m[0] + n[1] * m[1] - c;
+    sign[e] = s < 0 ? -1 : 1;
+  });
+  for (const p of sc.pieces) {
+    const M = sc.mats[p.e];
+    if (M[0] * M[4] - M[1] * M[3] > 0) continue;
+    const { n, c } = glideAxis(M);
+    for (const q of p.poly) lift[p.e] = Math.max(lift[p.e], -sign[p.e] * (n[0] * q[0] + n[1] * q[1] - c) + 0.06);
+  }
+  const pieces: Piece[] = sc.pieces.map((p) => ({
+    poly: p.poly,
+    inside: p.inside,
+    hist: [
+      { M: I, layer: 0, level: 0 },
+      { M: sc.mats[p.e], layer: sc.levels[p.e], level: sc.levels[p.e] * LEVEL_STEP },
+    ],
+    collapse: { group: p.e, groups, sign: sign[p.e], lift: lift[p.e] },
+  }));
+  return {
+    def,
+    folds: def.folds,
+    faces: pieces,
+    pieces,
+    creases: sc.creases.map((c) => ({ ...c, step: 0 })),
+    cut: def.cut,
+    cutLine: lineThrough(def.cut.a, def.cut.b),
+  };
+};
 
 export interface ShapeModel {
   def: ShapeDef;
@@ -44,6 +115,7 @@ export interface ShapeModel {
 }
 
 export const buildModel = (def: ShapeDef): ShapeModel => {
+  if (def.schematic) return buildSchematic(def, def.schematic);
   const r = simulate(def.folds);
   return {
     def,

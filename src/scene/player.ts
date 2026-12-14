@@ -129,8 +129,9 @@ export class Player {
     const n = model.folds.length;
     this.segs = [];
     let t = 0;
+    const schematic = !!model.def.schematic;
     const push = (kind: Segment['kind'], k: number) => {
-      const dur = DUR[kind];
+      const dur = schematic && kind === 'fold' ? 6 : schematic && kind === 'unfold' ? 4.2 : DUR[kind];
       this.segs.push({ kind, k, t0: t, dur });
       t += dur;
     };
@@ -308,6 +309,8 @@ export class Player {
     else if (ph.kind === 'flat') count = 0;
     else count = n;
     if (this.t >= this.total - 1e-6) count = n;
+    // Schematiska former visar hela veckmönstret redan på det platta arket
+    if (this.model.def.schematic) count = n;
     if (count === this.creaseCount) return;
     this.creaseCount = count;
     const cs = this.model.creases.filter((c) => c.step < count);
@@ -408,7 +411,7 @@ export class Player {
     this.cutPreview.visible = false;
     this.scissors.root.visible = false;
     const stop = this.stopIndex;
-    if (atStop && stop < n) {
+    if (atStop && stop < n && !m.def.schematic) {
       const seg = this.lineOverStack(stop, m.folds[stop].line, m.faces);
       if (seg) {
         this.placeStrip(this.foldLine, seg[0], seg[1], this.stackTop(stop) + 0.002, 0.014);

@@ -7,7 +7,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "build:shapes": "tsx scripts/build-shapes.ts"
+    "build:shapes": "tsx scripts/build-shapes.ts && tsx scripts/build-schematic.ts"
   },
   "license": "GPL-3.0-or-later",
   "dependencies": {
@@ -16,6 +16,7 @@
   "devDependencies": {
     "@types/three": "^0.187.0",
     "playwright-core": "^1.63.0",
+    "straight-skeleton": "^3.0.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

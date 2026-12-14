@@ -233,3 +233,13 @@ export const lineAtAngle = (deg: number, through: V2 = [0, 0]): Line => {
   const a = (deg * Math.PI) / 180;
   return lineThrough(through, [through[0] + Math.cos(a), through[1] + Math.sin(a)]);
 };
+
+/** Spegelaxeln för en spegling med glidning: punkter med n·x = c ligger på axeln, u är axelns riktning. */
+export const glideAxis = (M: Mat) => {
+  const a = Math.atan2(M[3], M[0]) / 2;
+  const u: V2 = [Math.cos(a), Math.sin(a)];
+  const n: V2 = [-u[1], u[0]];
+  const tPar = u[0] * M[2] + u[1] * M[5];
+  const c = (n[0] * M[2] + n[1] * M[5]) / 2;
+  return { u, n, c, tPar };
+};
