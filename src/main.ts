@@ -2,7 +2,7 @@ import { store } from './store';
 import './style.css';
 import { Stage } from './scene/stage';
 import { Player } from './scene/player';
-import { SHAPES, COMPLEX_SHAPES, ALL_SHAPES, buildModel, type ShapeDef, type ShapeModel } from './shapes';
+import { SHAPES, COMPLEX_SHAPES, ALL_SHAPES, SHOW_COMPLEX, buildModel, type ShapeDef, type ShapeModel } from './shapes';
 import { THEMES, defaultThemeId, type Theme } from './themes';
 import { Sound } from './audio';
 import { getLang, setLang, t, themeName, type Lang } from './i18n';
@@ -55,7 +55,7 @@ const renderShapes = () => {
   const btn = (s: ShapeDef) =>
     `<button class="shape${s.id === shape.id ? ' on' : ''}" data-id="${s.id}" title="${s.name[lang]}">${shapeIcon(s)}<span>${s.name[lang]}</span></button>`;
   $('#shapes').innerHTML =
-    SHAPES.map(btn).join('') + `<h3 class="shapes-sub" title="${t('schematicNote')}">${t('complexShapes')}</h3>` + COMPLEX_SHAPES.map(btn).join('');
+    SHAPES.map(btn).join('') + (SHOW_COMPLEX ? `<h3 class="shapes-sub" title="${t('schematicNote')}">${t('complexShapes')}</h3>` + COMPLEX_SHAPES.map(btn).join('') : '');
 };
 
 const renderSettings = () => {

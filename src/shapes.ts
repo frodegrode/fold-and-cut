@@ -62,7 +62,9 @@ export const COMPLEX_SHAPES: ShapeDef[] = (schematic as unknown as RawSchematic[
   }))
   .sort((a, b) => COMPLEX_ORDER.indexOf(a.id) - COMPLEX_ORDER.indexOf(b.id));
 
-export const ALL_SHAPES = [...SHAPES, ...COMPLEX_SHAPES];
+/** De svårare formerna visas inte förrän hopvikningen håller ihop som ett ark (Frode 2026-12-14). */
+export const SHOW_COMPLEX = false;
+export const ALL_SHAPES = SHOW_COMPLEX ? [...SHAPES, ...COMPLEX_SHAPES] : SHAPES;
 
 /** Avstånd mellan lagren i den schematiska bunten, i papperstjocklekar. */
 const LEVEL_STEP = 0.35;
