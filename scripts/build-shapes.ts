@@ -51,4 +51,13 @@ for (const id of ['tree', 'bell', 'gift', 'snowflake', 'snowflake2', 'ornament',
   const sol = solve([heart], { prefix: [fold(90, 0)], maxDepth: 6, beam: 60 });
   add('heart', [heart], sol!.folds, sol!.cut);
 }
+// Pixelmotiv och bokstäver: hittade av scripts/letter-solve.ts (rutnät gör att många kanter delar linje)
+for (const d of JSON.parse(readFileSync('scripts/designs/pixel-motifs.json', 'utf8')) as Out[]) add(d.id, d.rings, d.folds, d.cut);
 writeFileSync('src/shapes/data.json', JSON.stringify(out));
+const letters = (JSON.parse(readFileSync('scripts/designs/letters.json', 'utf8')) as (Out & { char: string })[]).map((d) => {
+  const v = verifyCut(simulate(d.folds).faces, d.cut, d.rings);
+  if (!v.ok) throw new Error(`${d.id} fungerar inte`);
+  console.log(d.id, 'ok', d.folds.length, 'veck');
+  return d;
+});
+writeFileSync('src/shapes/letters.json', JSON.stringify(letters));

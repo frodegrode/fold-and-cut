@@ -2,7 +2,7 @@ import { store } from './store';
 import './style.css';
 import { Stage } from './scene/stage';
 import { Player } from './scene/player';
-import { SHAPES, COMPLEX_SHAPES, ALL_SHAPES, SHOW_COMPLEX, buildModel, type ShapeDef, type ShapeModel } from './shapes';
+import { SHAPES, COMPLEX_SHAPES, ALL_SHAPES, SHOW_COMPLEX, LETTERS, buildModel, type ShapeDef, type ShapeModel } from './shapes';
 import { THEMES, defaultThemeId, type Theme } from './themes';
 import { Sound } from './audio';
 import { getLang, setLang, t, themeName, type Lang } from './i18n';
@@ -50,12 +50,17 @@ const applyThemeVars = () => {
   document.body.dataset.theme = theme.id;
 };
 
+let lettersOpen = shape.id.startsWith('letter-');
 const renderShapes = () => {
   const lang = getLang();
   const btn = (s: ShapeDef) =>
     `<button class="shape${s.id === shape.id ? ' on' : ''}" data-id="${s.id}" title="${s.name[lang]}">${shapeIcon(s)}<span>${s.name[lang]}</span></button>`;
+  const letterBtn = (s: (typeof LETTERS)[number]) =>
+    `<button class="shape letter${s.id === shape.id ? ' on' : ''}" data-id="${s.id}" title="${s.name[lang]}" aria-label="${s.name[lang]}">${shapeIcon(s)}</button>`;
   $('#shapes').innerHTML =
-    SHAPES.map(btn).join('') + (SHOW_COMPLEX ? `<h3 class="shapes-sub" title="${t('schematicNote')}">${t('complexShapes')}</h3>` + COMPLEX_SHAPES.map(btn).join('') : '');
+    SHAPES.map(btn).join('') +
+    `<button class="shapes-sub toggle" id="letters-toggle" aria-expanded="${lettersOpen}">${t('letters')} ${lettersOpen ? '▾' : '▸'}</button>` +
+    (lettersOpen ? `<div class="letters">${LETTERS.map(letterBtn).join('')}</div>` : '') + (SHOW_COMPLEX ? `<h3 class="shapes-sub" title="${t('schematicNote')}">${t('complexShapes')}</h3>` + COMPLEX_SHAPES.map(btn).join('') : '');
 };
 
 const renderSettings = () => {
@@ -147,6 +152,11 @@ const selectShape = (id: string) => {
 };
 
 $('#shapes').addEventListener('click', (e) => {
+  if ((e.target as HTMLElement).closest('#letters-toggle')) {
+    lettersOpen = !lettersOpen;
+    renderShapes();
+    return;
+  }
   const b = (e.target as HTMLElement).closest('.shape') as HTMLElement | null;
   if (b) selectShape(b.dataset.id!);
 });

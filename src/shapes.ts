@@ -1,5 +1,6 @@
 import data from './shapes/data.json';
 import schematic from './shapes/schematic.json';
+import letters from './shapes/letters.json';
 import type { Line, Mat, Poly, V2 } from './geom/math';
 import { I, invert, apply, lineThrough, glideAxis } from './geom/math';
 import { type Crease, type Cut, type Face, type FoldSpec, type Piece, cutAll, simulate } from './geom/fold';
@@ -35,6 +36,11 @@ const NAMES: Record<string, Record<Lang, string>> = {
   bethlehem: { sv: 'Betlehems\u00adstjärna', en: 'Star of Bethlehem' },
   crystal: { sv: 'Iskristall', en: 'Ice crystal' },
   snowflake2: { sv: 'Snöstjärna', en: 'Snow star' },
+  pxheart: { sv: 'Pixel\u00adhjärta', en: 'Pixel heart' },
+  window: { sv: 'Jul\u00adfönster', en: 'Christmas window' },
+  window9: { sv: 'Spröjsat fönster', en: 'Lattice window' },
+  cottage: { sv: 'Stuga', en: 'Cottage' },
+  pxflake: { sv: 'Pixel\u00adsnöflinga', en: 'Pixel snowflake' },
   godjul: { sv: 'God Jul', en: 'God Jul (Merry Christmas)' },
   gingerbread: { sv: 'Pepparkaks\u00adgubbe', en: 'Gingerbread man' },
   house: { sv: 'Pepparkaks\u00adhus', en: 'Gingerbread house' },
@@ -42,7 +48,7 @@ const NAMES: Record<string, Record<Lang, string>> = {
   candles: { sv: 'Advents\u00adljusstake', en: 'Advent candlestick' },
 };
 
-const ORDER = ['star5', 'tree', 'heart', 'star6', 'snowflake', 'ornament', 'gift', 'bell', 'star8', 'bethlehem', 'crystal', 'snowflake2'];
+const ORDER = ['star5', 'tree', 'heart', 'star6', 'snowflake', 'ornament', 'gift', 'bell', 'star8', 'bethlehem', 'crystal', 'snowflake2', 'window', 'window9', 'cottage', 'pxheart', 'pxflake'];
 const COMPLEX_ORDER = ['godjul', 'gingerbread', 'house', 'tiers', 'candles'];
 
 type RawSchematic = SchematicData & { id: string; rings: Poly[]; cut: Cut };
@@ -64,7 +70,12 @@ export const COMPLEX_SHAPES: ShapeDef[] = (schematic as unknown as RawSchematic[
 
 /** De svårare formerna visas inte förrän hopvikningen håller ihop som ett ark (Frode 2026-12-14). */
 export const SHOW_COMPLEX = false;
-export const ALL_SHAPES = SHOW_COMPLEX ? [...SHAPES, ...COMPLEX_SHAPES] : SHAPES;
+/** Bokstäver som går att vika med enkla vikningar. */
+export const LETTERS: (ShapeDef & { char: string })[] = (letters as unknown as (Omit<ShapeDef, 'name'> & { char: string })[]).map((d) => ({
+  ...d,
+  name: { sv: `Bokstaven ${d.char}`, en: `Letter ${d.char}` },
+}));
+export const ALL_SHAPES: ShapeDef[] = [...SHAPES, ...LETTERS, ...(SHOW_COMPLEX ? COMPLEX_SHAPES : [])];
 
 /** Avstånd mellan lagren i den schematiska bunten, i papperstjocklekar. */
 const LEVEL_STEP = 0.35;

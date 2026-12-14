@@ -39,6 +39,7 @@ const S = {
     en: '{name} – from {n} folds and one straight cut.',
   },
   unfold: { sv: 'Veckla ut', en: 'Unfold' },
+  letters: { sv: 'Bokstäver', en: 'Letters' },
   foldUp: { sv: 'Vik ihop', en: 'Fold up' },
   complexShapes: { sv: 'Svårare (schematiskt)', en: 'Harder (schematic)' },
   schematicBadge: { sv: 'Schematisk hopvikning', en: 'Schematic folding' },
