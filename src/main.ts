@@ -155,6 +155,13 @@ $('#shapes').addEventListener('click', (e) => {
   if ((e.target as HTMLElement).closest('#letters-toggle')) {
     lettersOpen = !lettersOpen;
     renderShapes();
+    // Visa bokstäverna direkt: på mobil ligger de till höger om knappen, på datorn under den
+    if (lettersOpen) {
+      const box = $('#shapes');
+      const tg = $('#letters-toggle');
+      const r = tg.getBoundingClientRect(), b = box.getBoundingClientRect();
+      box.scrollTo({ left: box.scrollLeft + r.left - b.left - 8, top: box.scrollTop + r.top - b.top - 8, behavior: 'smooth' });
+    }
     return;
   }
   const b = (e.target as HTMLElement).closest('.shape') as HTMLElement | null;
