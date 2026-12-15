@@ -1,6 +1,6 @@
 // Strålsökning efter en följd av enkla vikningar som lägger figurens hela rand på en linje.
 import { type Line, type Poly, type V2, apply, area, canonLine, clipSegment, cross, dot, flipLine, lineThrough, norm, sameLine, sideOf, sub, add, mul } from './math';
-import { type Cut, type Face, type FoldSpec, applyFold, foldedPoly, findCut, cutAll } from './fold';
+import { type Cut, type Face, type FoldSpec, applyFold, foldedPoly, findCut, cutAll, onPaperEdge } from './fold';
 import { lineThroughPoly, lerp, len, pointInPoly } from './math';
 import { square } from './fold';
 
@@ -17,6 +17,7 @@ const imageLines = (faces: Face[], rings: Poly[]): Line[] => {
   for (const f of faces)
     for (const r of rings)
       for (let i = 0; i < r.length; i++) {
+        if (onPaperEdge(r[i], r[(i + 1) % r.length])) continue;
         const s = clipSegment(r[i], r[(i + 1) % r.length], f.poly);
         if (!s) continue;
         const a = apply(f.hist[k].M, s[0]),
@@ -78,6 +79,8 @@ export interface SolveOptions {
   paper?: Poly;
   timeBudgetMs?: number;
   contaminationWeight?: number;
+  /** Extra vecklinjer att pröva i varje steg (t.ex. rutnätslinjer för bokstäver). */
+  extraLines?: Line[];
 }
 
 export interface Solution {
@@ -139,6 +142,7 @@ export const solve = (rings: Poly[], opt: SolveOptions = {}): Solution | null =>
       for (let i = 0; i < s.lines.length; i++)
         for (let j = i + 1; j < s.lines.length; j++)
           for (const b of bisectors(s.lines[i], s.lines[j])) if (!cands.some((c) => sameLine(c, b))) cands.push(b);
+      for (const b of opt.extraLines ?? []) if (!cands.some((c) => sameLine(c, b))) cands.push(b);
       for (const c of cands) {
         const l = orient(s.faces, c);
         if (!l) continue;

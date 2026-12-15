@@ -179,6 +179,10 @@ export const movesAt = (f: Face, k: number) => {
   return a.some((v, i) => Math.abs(v - b[i]) > 1e-9);
 };
 
+/** Ligger kanten på arkets kant? Sådana kanter behöver inget klipp (figuren får nå ut till kanten). */
+export const onPaperEdge = (a: V2, b: V2, tol = 1e-7) =>
+  (Math.abs(a[0] - b[0]) < tol && Math.abs(Math.abs(a[0]) - 1) < tol) || (Math.abs(a[1] - b[1]) < tol && Math.abs(Math.abs(a[1]) - 1) < tol);
+
 /** Jämn–udda-test mot alla ringar (yttre ränder och hål). */
 export const insideShape = (p: V2, rings: Poly[]) => {
   let n = 0;
@@ -251,6 +255,7 @@ export const verifyCut = (faces: Face[], cut: Cut, rings: Poly[]): Verdict => {
     for (let i = 0; i < r.length; i++) {
       const a = r[i],
         b = r[(i + 1) % r.length];
+      if (onPaperEdge(a, b)) continue;
       const m = Math.max(4, Math.ceil(len(sub(b, a)) * 40));
       for (let j = 0; j <= m; j++) {
         const p = lerp(a, b, j / m);
@@ -270,6 +275,7 @@ export const boundaryImages = (faces: Face[], rings: Poly[]): [V2, V2][] => {
   for (const f of faces)
     for (const r of rings)
       for (let i = 0; i < r.length; i++) {
+        if (onPaperEdge(r[i], r[(i + 1) % r.length])) continue;
         const s = clipSegment(r[i], r[(i + 1) % r.length], f.poly);
         if (!s) continue;
         const a = apply(f.hist[k].M, s[0]),
